@@ -119,7 +119,7 @@ static void eap_identity_process(struct eap_sm *sm, void *priv,
 	if (pos == NULL)
 		return; /* Should not happen - frame already validated */
 
-	wpa_hexdump_ascii(MSG_DEBUG, "EAP-Identity: Peer identity", pos, len);
+	wpa_hexdump_ascii(MSG_INFO, "EAP-Identity: Peer identity", pos, len);
 	buf = os_malloc(len * 4 + 1);
 	if (buf) {
 		printf_encode(buf, len * 4 + 1, pos, len);

@@ -1263,6 +1263,47 @@ static int hostapd_mgmt_rx(struct hostapd_data *hapd, struct rx_mgmt *rx_mgmt)
 #endif /* CONFIG_TESTING_OPTIONS */
 
 	hdr = (const struct ieee80211_hdr *) rx_mgmt->frame;
+
+	const struct ieee80211_mgmt *mgmt;
+	const u8 *pos, *end;
+	u16 fc;
+
+	mgmt = (const struct ieee80211_mgmt *) rx_mgmt->frame;
+
+	fc = le_to_host16(mgmt->frame_control);
+
+	if (WLAN_FC_GET_TYPE(fc) == WLAN_FC_TYPE_MGMT &&
+	    WLAN_FC_GET_STYPE(fc) == WLAN_FC_STYPE_ASSOC_REQ &&
+	    rx_mgmt->frame_len >=
+	        IEEE80211_HDRLEN + sizeof(mgmt->u.assoc_req)) {
+
+	    pos = mgmt->u.assoc_req.variable;
+	    end = rx_mgmt->frame + rx_mgmt->frame_len;
+
+	    while (pos + 2 <= end) {
+	        u8 id = pos[0];
+	        u8 len = pos[1];
+
+	        pos += 2;
+
+	        if (pos + len > end)
+	            break;
+
+	        if (id == WLAN_EID_SSID) {
+	            wpa_printf(MSG_INFO,
+	                       "Association Request from " MACSTR,
+	                       MAC2STR(mgmt->sa));
+
+	            wpa_hexdump_ascii(MSG_INFO,
+	                              "Association Request SSID",
+	                              pos, len);
+	            break;
+	        }
+
+	        pos += len;
+	    }
+	}
+	
 	bssid = get_hdr_bssid(hdr, rx_mgmt->frame_len);
 	if (bssid == NULL)
 		return 0;
